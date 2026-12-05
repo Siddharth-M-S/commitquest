@@ -1,12 +1,19 @@
+# Dependencies and build output
 node_modules/
 .next/
 out/
 build/
-.env
-.env.local
-.env*.local
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local credentials and deployments
+.env*
+!.env.local.example
+.vercel/
+.netlify/
+
+# Logs and OS files
 *.log
 .DS_Store
-next-env.d.ts
-.vercel
-*.tsbuildinfo
+Thumbs.db
