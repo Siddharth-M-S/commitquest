@@ -1,5 +1,6 @@
 [build]
-  command = "npm run build"
+  # Profile data is fetched by server functions after deployment.
+  command = "env -u GITHUB_PUBLIC_TOKEN -u GITHUB_CLIENT_ID -u GITHUB_CLIENT_SECRET -u UPSTASH_REDIS_REST_URL -u UPSTASH_REDIS_REST_TOKEN npm run build"
   publish = ".next"
 
 [build.environment]
