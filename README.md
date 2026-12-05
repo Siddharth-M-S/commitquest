@@ -1,106 +1,114 @@
-# CommitQuest
+# CommitQuest — Your GitHub history as an RPG character
 
-Turn your GitHub commit history into a persistent RPG character. Earn XP, level
-up, map your languages to character classes, and unlock achievements — then
-share an auto-generated character card anywhere.
+**Turn your GitHub contributions into XP, levels, character classes, achievements, and a profile card you can share.**
 
-Built to run **$0 until your first paying customer**: Next.js on Vercel Hobby +
-Upstash Redis (free) + GitHub API. No database required for the core experience.
+[![MIT license](https://img.shields.io/badge/license-MIT-purple)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/Siddharth-M-S/commitquest)](https://github.com/Siddharth-M-S/commitquest/stargazers)
+[![App version](https://img.shields.io/badge/version-0.1.0-purple)](package.json)
+[![TypeScript](https://img.shields.io/badge/language-TypeScript-3178c6)](tsconfig.json)
+[![Last commit](https://img.shields.io/github/last-commit/Siddharth-M-S/commitquest)](https://github.com/Siddharth-M-S/commitquest/commits/main/)
 
-## Stack
+[Try CommitQuest](https://commitquest.netlify.app/) · [View a sample profile](https://commitquest.netlify.app/torvalds) · [FAQ](https://commitquest.netlify.app/faq)
 
-- **Next.js 14** (App Router) + TypeScript + Tailwind CSS
-- **NextAuth** — GitHub OAuth (`read:user public_repo`)
-- **graphql-request** — GitHub GraphQL API
-- **@upstash/redis** — stats cache (6h TTL); falls back to in-memory cache if
-  not configured, so the app runs with zero external services in local dev
-- **next/og** — shareable 1200×630 character cards
+<!-- Demo placeholder: add a GIF or screenshot at docs/commitquest-demo.gif showing a username search and a character card. -->
+<!-- ![Searching for a GitHub user and revealing their CommitQuest character card](docs/commitquest-demo.gif) -->
 
-## Project layout
+## Why CommitQuest?
 
+CommitQuest takes a GitHub profile and turns its contribution history into a character sheet. Commits, pull requests, reviews, and other signals feed the XP system. A developer’s most-used language influences their class, and contribution milestones unlock achievements. You can look up a public profile without signing in and share the result as a link, a PNG character card, or a profile README badge.
+
+| Tool | Best for | What you get |
+| --- | --- | --- |
+| **CommitQuest** | An RPG-style view of GitHub activity | XP, levels, language-based classes, achievements, a leaderboard, and shareable cards |
+| [GitHub profiles](https://docs.github.com/en/account-and-profile/concepts/profile) | The original record of GitHub activity | Contribution calendar, activity, achievements, and pinned projects |
+| [GitHub Readme Stats](https://github.com/anuraghazra/github-readme-stats) | Embedding GitHub stats in a profile README | Configurable stats, top-language, and repository cards |
+| [GitHub Profile Trophy](https://github.com/ryo-ma/github-profile-trophy) | Displaying milestone trophies on a profile | A themed, embeddable trophy grid |
+
+## Features
+
+- **Public profile lookup.** Enter a GitHub username to generate a character sheet.
+- **RPG progression.** See XP, level, class, skill bars, and achievements derived from contribution history.
+- **Shareable results.** Share a profile URL, download a PNG card, or embed a badge in your GitHub profile README.
+- **Leaderboard and comparison.** View the leaderboard and use side-by-side profile comparison with Pro.
+- **Optional GitHub sign-in.** Public lookups work without an account. Sign in for account features and Pro verification.
+- **Self-hosting.** Next.js App Router, TypeScript, Tailwind CSS, NextAuth, the GitHub GraphQL API, and optional Upstash Redis.
+
+XP is a game mechanic. It should never be used to judge developer skill, value, or productivity.
+
+## Try it
+
+| To do this | What to open |
+| --- | --- |
+| Generate a character | Enter a GitHub username on the [home page](https://commitquest.netlify.app/). |
+| See an example | Open [torvalds’s character sheet](https://commitquest.netlify.app/torvalds). Use the profile’s share controls to copy a link or download a card. |
+| Compare two developers | Open [Compare](https://commitquest.netlify.app/compare) and enter two usernames. The viewer needs Pro. |
+| Explore the rankings | View the [leaderboard](https://commitquest.netlify.app/leaderboard). |
+
+For a profile README, replace `YOUR_USERNAME` in both URLs:
+
+```markdown
+[![CommitQuest badge](https://commitquest.netlify.app/api/badge/YOUR_USERNAME)](https://commitquest.netlify.app/YOUR_USERNAME)
 ```
-src/
-├── app/
-│   ├── page.tsx                      # Landing page (username search)
-│   ├── [username]/page.tsx           # Public profile (works without login)
-│   └── api/
-│       ├── auth/[...nextauth]/route.ts
-│       ├── stats/[username]/route.ts # JSON stats endpoint
-│       └── og/[username]/route.tsx   # Shareable card image
-├── components/                       # CharacterCard, SkillBar, AchievementBadge
-└── lib/
-    ├── auth.ts                       # NextAuth options
-    ├── cache.ts                      # Upstash + in-memory fallback
-    ├── stats-service.ts              # fetch + cache + build orchestration
-    ├── types.ts
-    ├── github/                       # client, queries, year-loop fetcher
-    └── rpg/                          # xp, levels, skills, achievements, engine
+
+## Run locally
+
+Use Node.js 22.19 or later and npm. The current lockfile requires Node.js 22.19 or later through Undici.
+
+```bash
+git clone https://github.com/Siddharth-M-S/commitquest.git
+cd commitquest
+npm ci
+cp .env.local.example .env.local
 ```
 
-## Setup
+Set `GITHUB_PUBLIC_TOKEN` in `.env.local`. Replace the placeholder `NEXTAUTH_SECRET` with a local secret generated by `openssl rand -base64 32`. Configure GitHub OAuth credentials if you want to test sign-in.
 
-1. Install dependencies:
+```bash
+npm run dev
+```
 
-   ```bash
-   npm install
-   ```
+Open [http://localhost:3000](http://localhost:3000). For a production build, use `npm run build` followed by `npm start`.
 
-2. Copy the env template and fill it in:
+### Configuration
 
-   ```bash
-   cp .env.local.example .env.local
-   ```
+| Variable | When to set it |
+| --- | --- |
+| `GITHUB_PUBLIC_TOKEN` | Required for public GitHub profile lookups. Keep it server-side and grant only the access your deployment needs. |
+| `NEXTAUTH_SECRET` | Set a unique secret for the instance. |
+| `NEXTAUTH_URL` | Use `http://localhost:3000` in development and the actual origin in production. |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Set for GitHub sign-in. Register `http://localhost:3000/api/auth/callback/github` for local development. Use your production origin for production OAuth. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional shared storage for cached stats, preferences, and Pro state. Without Redis, the fallback is in memory and resets on restart. |
+| `LOCAL_PRO_USERS` | Optional local-only override for testing Pro. Leave it unset in production. |
 
-   | Variable | Required | Purpose |
-   |----------|----------|---------|
-   | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | for login | OAuth App from <https://github.com/settings/developers> |
-   | `GITHUB_PUBLIC_TOKEN` | yes | Classic PAT (`read:user`, `public_repo`) used to render public profiles for users who haven't signed in |
-   | `NEXTAUTH_SECRET` | yes | `openssl rand -base64 32` |
-   | `NEXTAUTH_URL` | yes | `http://localhost:3000` in dev |
-   | `UPSTASH_REDIS_REST_URL` / `_TOKEN` | optional | Enables shared cache; omitted = in-memory cache |
+The app needs a Next.js host with server routes. See the [deployment guide](DEPLOY.md) for hosting details. When deploying the current lockfile, use Node.js 22.19 or later even if an older hosting config specifies Node.js 18.
 
-   For the OAuth App callback URL use:
-   `http://localhost:3000/api/auth/callback/github`
+### Data and output formats
 
-3. Run the dev server:
+CommitQuest reads GitHub contribution data through the GitHub GraphQL API. It produces a browser profile, a PNG share card, an embeddable badge, and JSON from the stats endpoint. Public lookups can run without OAuth sign-in. GitHub’s API limits and cache freshness affect what appears.
 
-   ```bash
-   npm run dev
-   ```
+## Roadmap
 
-   Visit <http://localhost:3000> and search any GitHub username, or open
-   `/<username>` directly (e.g. `/torvalds`).
+- Improve character-card accessibility and document how XP and achievements are calculated.
+- Add tests for XP thresholds, class mapping, and achievement edge cases.
+- Improve first-run setup, host configuration, and deployment diagnostics.
+- Make data freshness and unavailable contribution signals clearer on profiles.
 
-## How it works
+## FAQ
 
-- **Public profiles** are fetched with the server's `GITHUB_PUBLIC_TOKEN`, so
-  anyone's card renders without that person signing up (drives virality).
-- **Signed-in users** fetch their own profile with their own OAuth token, which
-  unlocks private-repo contributions.
-- **All-time stats** are gathered with one GraphQL query per year (the API caps
-  `contributionsCollection` at a 1-year span). Years are fetched **in parallel**,
-  so even a decade-old account resolves in a few hundred milliseconds. Each
-  yearly query costs ~1 API point against the 5,000/hour limit.
-- Results are cached for 6 hours, so one fetch serves many viewers.
+**Do I need to sign in?** Public profiles can be viewed without signing in. GitHub sign-in is used for account and Pro features.
 
-## RPG mechanics
+**How does Pro work?** The hosted app currently verifies a GitHub star on its [Pro page](https://commitquest.netlify.app/pricing). Review the GitHub permissions requested before signing in. The app’s [privacy page](https://commitquest.netlify.app/privacy) describes account data handling.
 
-- **XP**: `commits×10 + PRs×50 + reviews×30 + issues×15 + stars×5 +
-  min(repos,50)×100 + longestStreak×25 + currentStreak×10`. PRs/reviews are
-  weighted heavier than commits, and repo XP is capped, to discourage farming.
-- **Levels**: `xpForLevel(n) = floor(100 × n^2.2)` — fast early, demanding late.
-  Titles range from *Apprentice Coder* to *10x Mythic*.
-- **Classes**: 30 languages map to classes (TypeScript → Ranger, Python →
-  Wizard, Rust → Paladin, …). Unmapped languages → *Wanderer*. Your primary
-  class is your most-written language.
-- **Achievements**: streaks, polyglot, OSS hero, code tsunami, etc.
+**Why is my card behind my GitHub profile?** Results are cached and the data depends on what GitHub exposes. Free profiles normally refresh on a six-hour cache window. Pro profiles use a shorter cache window.
 
-> Note: the contribution calendar API does not expose commit hour-of-day, so the
-> Night Owl / Early Bird achievements are placeholders (always 0) until a
-> separate commit-timestamp fetch is added.
+**Can I use my card in a profile README?** Yes. Use the badge example above, or copy the sharing snippet from your profile.
 
-## Deploy
+## Contributing
 
-Push to GitHub and import into Vercel. Add the same env vars in the Vercel
-dashboard. The Hobby plan covers launch; note Vercel's Hobby plan is for
-non-commercial use — move to Pro once you monetize.
+Use the [contributing guide](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), and [issue templates](https://github.com/Siddharth-M-S/commitquest/issues/new/choose). Report security concerns privately as described in [SECURITY.md](SECURITY.md).
+
+## License and disclaimer
+
+CommitQuest’s source code is available under the [MIT License](LICENSE). Third-party assets and data retain their respective terms. CommitQuest is an independent project and is unaffiliated with GitHub. Use GitHub data in accordance with its terms and respect other people’s privacy.
+
+If CommitQuest is useful to you, [star the repository](https://github.com/Siddharth-M-S/commitquest) or share your character card.

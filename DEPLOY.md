@@ -1,78 +1,36 @@
 # Deploying CommitQuest
 
-CommitQuest is a standard Next.js app and deploys best on **Vercel**. This guide
-takes you from local code to a live URL, then wires up the Pro tier.
+CommitQuest needs a host that runs Next.js server routes, such as Netlify or Vercel.
 
-> Note about the local Windows patch: this repo patches a `@vercel/og` Windows
-> font bug in `node_modules` (not committed). Vercel builds on Linux where the
-> bug doesn't exist, so no patch is needed in production.
+## Build settings
 
-## 1. Push to GitHub
+1. Import this GitHub repository and choose the Next.js framework preset.
+2. Set the Node.js version to 22.19 or later. The current dependency lockfile requires this through Undici. For Netlify, update the `NODE_VERSION` in `netlify.toml` before building with the current lockfile.
+3. Use `npm run build`. Let the host’s Next.js integration handle server routes.
+4. Add the server-side variables from [the README](README.md#configuration). Keep credentials in the host’s environment settings.
 
-```bash
-git init
-git add .
-git commit -m "CommitQuest MVP + Pro tier"
-git branch -M main
-git remote add origin https://github.com/<you>/commitquest.git
-git push -u origin main
-```
+For public profiles, set `GITHUB_PUBLIC_TOKEN`. Upstash Redis is recommended when you want cached profiles, preferences, and Pro state to persist across instances and redeploys.
 
-## 2. Import into Vercel
+## GitHub sign-in
 
-1. Go to <https://vercel.com/new> and import the repo.
-2. Framework preset is auto-detected (Next.js). Leave defaults.
-3. Add **Environment Variables** (Settings → Environment Variables):
+Use a GitHub OAuth App configured for the exact production hostname. These settings are separate on each hosting project.
 
-   | Variable | Required | Value |
-   |----------|----------|-------|
-   | `GITHUB_PUBLIC_TOKEN` | yes | Classic PAT (`read:user`, `public_repo`) |
-   | `NEXTAUTH_SECRET` | yes | `openssl rand -base64 32` |
-   | `NEXTAUTH_URL` | yes | your prod URL, e.g. `https://commitquest.vercel.app` |
-   | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | for login | from your GitHub OAuth App |
-   | `UPSTASH_REDIS_REST_URL` / `_TOKEN` | recommended | free Upstash Redis (cache + Pro store) |
-   | `STRIPE_SECRET_KEY` | for Pro | from Stripe dashboard |
-   | `STRIPE_PRO_PRICE_ID` | for Pro | the $4/yr recurring price ID |
-   | `STRIPE_WEBHOOK_SECRET` | for Pro | from the webhook endpoint (step 4) |
+| Hostname | `NEXTAUTH_URL` | GitHub OAuth authorization callback URL |
+| --- | --- | --- |
+| Netlify | `https://commitquest.netlify.app` | `https://commitquest.netlify.app/api/auth/callback/github` |
+| Vercel | `https://commitquest.vercel.app` | `https://commitquest.vercel.app/api/auth/callback/github` |
+| Local development | `http://localhost:3000` | `http://localhost:3000/api/auth/callback/github` |
 
-4. Deploy. You get a URL like `https://commitquest.vercel.app`.
+If you serve sign-in from multiple hostnames, configure a separate OAuth App for each hostname, or choose one canonical hostname for sign-in. In each deployment, use the matching OAuth App’s `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. Set a stable `NEXTAUTH_SECRET` and redeploy after changing environment variables. [GitHub OAuth App settings](https://github.com/settings/developers)
 
-## 3. GitHub OAuth App (enables login + private stats)
+### Troubleshoot sign-in
 
-1. <https://github.com/settings/developers> → New OAuth App.
-2. Homepage URL: your Vercel URL.
-3. Authorization callback URL:
-   `https://<your-domain>/api/auth/callback/github`
-4. Copy Client ID + generate a secret → put both in Vercel env vars → redeploy.
+- **Sign-in errors before GitHub opens.** Check that the deployment has the OAuth client ID and secret, and inspect the NextAuth server log for the underlying provider error.
+- **GitHub opens, then the app shows an error.** Confirm the registered callback exactly matches the deployment’s host and path. Verify that the client ID and secret are from the same GitHub OAuth App and that the callback request appears in the host’s function logs.
+- **The browser sends you to a different domain.** Check `NEXTAUTH_URL`, the GitHub callback registration, and any host redirects together. Test from a fresh tab on the selected hostname.
 
-## 4. Stripe (Pro tier)
+The generic NextAuth sign-in screen may hide the provider’s reason. When asking for help, share the error code and a redacted log line. Keep authorization codes, cookies, tokens, and client secrets out of screenshots and messages.
 
-1. Create a **Product** "CommitQuest Pro" with a **recurring $4/year price**.
-   Copy the price ID (`price_...`) → `STRIPE_PRO_PRICE_ID`.
-2. Copy your secret key (`sk_...`) → `STRIPE_SECRET_KEY`.
-3. Add a **webhook endpoint**: `https://<your-domain>/api/stripe/webhook`
-   - Events: `checkout.session.completed`,
-     `customer.subscription.updated`, `customer.subscription.deleted`,
-     `customer.subscription.paused`.
-   - Copy the signing secret (`whsec_...`) → `STRIPE_WEBHOOK_SECRET`.
-4. Redeploy. Visit `/pricing`, sign in, and "Upgrade to Pro" runs Stripe
-   Checkout. On success the webhook flips the user to Pro in Redis.
+## Pro and storage
 
-### Test Stripe locally
-
-```bash
-stripe listen --forward-to localhost:3000/api/stripe/webhook
-# copy the printed whsec_... into .env.local as STRIPE_WEBHOOK_SECRET
-```
-
-## 5. Upstash Redis (cache + Pro persistence)
-
-Without Redis, the stats cache and Pro flags live in memory and reset on every
-deploy/restart. For production, create a free database at
-<https://console.upstash.com> and paste the REST URL + token into Vercel.
-
-## Cost summary
-
-Everything has a free tier (Vercel Hobby, Upstash free, GitHub, Stripe
-pay-per-transaction). Note Vercel Hobby is non-commercial — move to Pro ($20/mo)
-once you monetize.
+The current app verifies a GitHub star to enable Pro. Its pricing screen does not require checkout. The Stripe placeholders in the environment template are unused by the current route set. Test Pro and GitHub sign-in with a separate OAuth App and development Redis database before changing production credentials.
