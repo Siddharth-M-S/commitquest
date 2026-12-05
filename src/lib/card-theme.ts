@@ -78,35 +78,6 @@ export function themeForStats(stats: GameStats): CardTheme {
   return { stat, ...t };
 }
 
-// Premium (Pro-only) cosmetic frames selectable via ?theme=
-export const PREMIUM_THEMES: Record<string, Omit<CardTheme, "stat">> = {
-  holo: {
-    glow: "#22d3ee",
-    accent: "#e879f9",
-    frame:
-      "linear-gradient(120deg,#ef4444,#f59e0b,#22c55e,#06b6d4,#8b5cf6,#ec4899)",
-    aura: "radial-gradient(circle at 30% 20%, rgba(139,92,246,0.35), transparent 60%)",
-  },
-  gold: {
-    glow: "#fbbf24",
-    accent: "#fde68a",
-    frame: "linear-gradient(135deg,#fde68a,#b45309,#fef3c7,#92400e)",
-    aura: "radial-gradient(circle at 30% 20%, rgba(251,191,36,0.4), transparent 60%)",
-  },
-  obsidian: {
-    glow: "#64748b",
-    accent: "#cbd5e1",
-    frame: "linear-gradient(135deg,#334155,#0f172a,#475569,#020617)",
-    aura: "radial-gradient(circle at 30% 20%, rgba(100,116,139,0.3), transparent 60%)",
-  },
-  rose: {
-    glow: "#fb7185",
-    accent: "#fda4af",
-    frame: "linear-gradient(135deg,#fb7185,#881337,#fecdd3,#9f1239)",
-    aura: "radial-gradient(circle at 30% 20%, rgba(251,113,133,0.35), transparent 60%)",
-  },
-};
-
 export interface Rarity {
   label: string;
   color: string;

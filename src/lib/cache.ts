@@ -1,10 +1,7 @@
 import { Redis } from "@upstash/redis";
 import type { GameStats } from "@/lib/types";
 
-// Free users get a 6h cache (cheap, "stale"). Pro users get a near-live
-// 5-minute cache so their card refreshes almost immediately.
-const FREE_TTL_SECONDS = 6 * 60 * 60; // 6 hours
-const PRO_TTL_SECONDS = 5 * 60; // 5 minutes
+const TTL_SECONDS = 6 * 60 * 60;
 
 // Upstash Redis if configured, otherwise an in-memory Map fallback so the
 // app runs with zero external services during local dev.
@@ -25,17 +22,15 @@ interface MemEntry {
 }
 const memCache = new Map<string, MemEntry>();
 
-// Pro stats may include private contributions, so they MUST be cached under a
-// separate key from public (free) stats to avoid leaking private totals.
-function key(login: string, pro: boolean): string {
-  return `stats:${pro ? "pro:" : ""}${login.toLowerCase()}`;
+// This namespace only stores results fetched by the public-profile service.
+function key(login: string): string {
+  return `stats:public:${login.toLowerCase()}`;
 }
 
 export async function getCachedStats(
-  login: string,
-  pro = false
+  login: string
 ): Promise<GameStats | null> {
-  const k = key(login, pro);
+  const k = key(login);
   if (redis) {
     const v = await redis.get<GameStats>(k);
     return v ?? null;
@@ -51,14 +46,12 @@ export async function getCachedStats(
 
 export async function setCachedStats(
   login: string,
-  value: GameStats,
-  pro = false
+  value: GameStats
 ): Promise<void> {
-  const k = key(login, pro);
-  const ttl = pro ? PRO_TTL_SECONDS : FREE_TTL_SECONDS;
+  const k = key(login);
   if (redis) {
-    await redis.set(k, value, { ex: ttl });
+    await redis.set(k, value, { ex: TTL_SECONDS });
     return;
   }
-  memCache.set(k, { value, expires: Date.now() + ttl * 1000 });
+  memCache.set(k, { value, expires: Date.now() + TTL_SECONDS * 1000 });
 }

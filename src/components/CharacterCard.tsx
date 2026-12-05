@@ -153,11 +153,6 @@ export function CharacterCard({ stats }: { stats: GameStats }) {
               <Stat label="Streak" value={`${raw.longestStreak}🔥`} />
               <Stat label="Repos" value={raw.totalRepos} />
             </div>
-            {raw.includesPrivate && (
-              <p className="mt-2 text-center text-[11px] font-semibold text-amber-400">
-                🔒 Includes private repo contributions
-              </p>
-            )}
 
             {/* Skills */}
             {skills.length > 0 && (

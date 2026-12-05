@@ -1,11 +1,9 @@
 import { getStats } from "@/lib/stats-service";
-import { isPro } from "@/lib/subscriptions";
 import { themeForStats, rarityForLevel } from "@/lib/card-theme";
 
 export const runtime = "nodejs";
 
-// Pro-only README embed badge. Returns an auto-updating SVG that devs can
-// drop into their GitHub README. Free users get a 403 nudge to upgrade.
+// Public SVG badge for GitHub profile READMEs.
 function svg(content: string): Response {
   return new Response(content, {
     headers: {
@@ -26,21 +24,9 @@ export async function GET(
 ) {
   const username = params.username;
 
-  const pro = await isPro(username);
-  if (!pro) {
-    return svg(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="40">
-        <rect width="320" height="40" rx="6" fill="#0d1117" stroke="#7c3aed"/>
-        <text x="16" y="25" fill="#c084fc" font-family="monospace" font-size="13">
-          👑 CommitQuest Pro — upgrade to embed
-        </text>
-      </svg>`
-    );
-  }
-
   let stats;
   try {
-    stats = await getStats(username, { pro });
+    stats = await getStats(username);
   } catch {
     return svg(
       `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="40">

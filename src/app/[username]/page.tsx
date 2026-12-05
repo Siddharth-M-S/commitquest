@@ -1,11 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { getStats } from "@/lib/stats-service";
 import { CharacterCard } from "@/components/CharacterCard";
 import { CardActions } from "@/components/CardActions";
-import { isPro } from "@/lib/subscriptions";
 
 export const runtime = "nodejs";
 export const revalidate = 0;
@@ -66,15 +63,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProfilePage({ params }: Props) {
   const username = params.username;
 
-  const pro = await isPro(username);
-  const session = await getServerSession(authOptions);
-  const isOwner = session?.login?.toLowerCase() === username.toLowerCase();
-  const token = isOwner ? session?.accessToken : undefined;
-
   let stats;
   let error: string | null = null;
   try {
-    stats = await getStats(username, { token, pro });
+    stats = await getStats(username);
   } catch (err) {
     error = err instanceof Error ? err.message : "Failed to load profile.";
   }
@@ -114,7 +106,7 @@ export default async function ProfilePage({ params }: Props) {
       ) : (
         <>
           <CharacterCard stats={stats} />
-          <CardActions username={username} pro={pro} canEdit={isOwner && pro} />
+          <CardActions username={username} />
         </>
       )}
     </main>
