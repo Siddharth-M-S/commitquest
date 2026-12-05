@@ -14,7 +14,7 @@ Keep real credentials in Netlify’s environment variables and use [the local se
 
 ## Secret-scanning failures
 
-CommitQuest no longer uses `GITHUB_CLIENT_ID` or `GITHUB_CLIENT_SECRET`. Remove them from the Netlify project’s environment settings if they are still present. Keep `GITHUB_PUBLIC_TOKEN` available to Netlify Functions for public profile lookups.
+CommitQuest no longer uses NextAuth or GitHub OAuth. Do not configure `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `GITHUB_CLIENT_ID`, or `GITHUB_CLIENT_SECRET`. The scanner ignores only the obsolete `NEXTAUTH_URL` key because its legacy value is the public site URL, which also appears in the docs and `robots.ts`. Remove the exception once that setting has been deleted from Netlify. Keep `GITHUB_PUBLIC_TOKEN` available to Netlify Functions for public profile lookups.
 
 The Netlify build command removes runtime credentials from the build subprocess. Netlify’s secret scanning remains enabled. If a deploy is still blocked, check the scan output for the exact filename and variable name flagged. If a real credential appears in source or generated output, revoke and replace it, then remove the exposed value before redeploying.
 
