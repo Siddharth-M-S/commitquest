@@ -1,7 +1,4 @@
 import Link from "next/link";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { isPro } from "@/lib/subscriptions";
 import { getStats } from "@/lib/stats-service";
 import { CharacterCard } from "@/components/CharacterCard";
 import type { GameStats } from "@/lib/types";
@@ -50,38 +47,13 @@ export default async function CompareResultPage({ params }: Props) {
   const a = params.a;
   const b = params.b;
 
-  const session = await getServerSession(authOptions);
-  const viewerPro = session?.login ? await isPro(session.login) : false;
-
-  if (!viewerPro) {
-    return (
-      <main className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
-        <div className="max-w-md rounded-2xl border border-amber-500/40 bg-amber-500/5 p-6">
-          <p className="text-lg font-bold text-amber-300">
-            👑 Compare is a Pro feature
-          </p>
-          <p className="mt-2 text-sm text-gray-300">
-            Go Pro to compare {`@${a}`} and {`@${b}`} side by side.
-          </p>
-          <Link
-            href="/pricing"
-            className="mt-4 inline-block rounded-lg bg-amber-500 px-5 py-2 font-bold text-black transition hover:bg-amber-400"
-          >
-            Go Pro →
-          </Link>
-        </div>
-      </main>
-    );
-  }
-
-  const [aProRes, bProRes] = await Promise.all([isPro(a), isPro(b)]);
   let statsA: GameStats | null = null;
   let statsB: GameStats | null = null;
   let failed = false;
   try {
     [statsA, statsB] = await Promise.all([
-      getStats(a, { pro: aProRes }),
-      getStats(b, { pro: bProRes }),
+      getStats(a),
+      getStats(b),
     ]);
   } catch {
     failed = true;

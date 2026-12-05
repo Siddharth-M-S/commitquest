@@ -19,6 +19,7 @@ export const PROFILE_QUERY = /* GraphQL */ `
         first: 100
         ownerAffiliations: OWNER
         isFork: false
+        privacy: PUBLIC
         orderBy: { field: STARGAZERS, direction: DESC }
       ) {
         totalCount
@@ -26,7 +27,6 @@ export const PROFILE_QUERY = /* GraphQL */ `
           name
           stargazerCount
           isFork
-          isPrivate
           primaryLanguage {
             name
             color
@@ -55,7 +55,6 @@ export const CONTRIB_QUERY = /* GraphQL */ `
         totalPullRequestContributions
         totalPullRequestReviewContributions
         totalIssueContributions
-        restrictedContributionsCount
         contributionCalendar {
           totalContributions
           weeks {

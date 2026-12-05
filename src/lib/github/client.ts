@@ -4,8 +4,6 @@ import { ensureProxy } from "@/lib/proxy";
 const GITHUB_GRAPHQL = "https://api.github.com/graphql";
 
 // Creates a GraphQL client authenticated with the given token.
-// For signed-in users pass their OAuth token; for public profile
-// lookups pass the server's GITHUB_PUBLIC_TOKEN.
 export function githubClient(token: string): GraphQLClient {
   ensureProxy();
   return new GraphQLClient(GITHUB_GRAPHQL, {

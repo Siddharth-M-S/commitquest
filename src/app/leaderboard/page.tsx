@@ -1,7 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { topLeaders } from "@/lib/leaderboard";
 import { rarityForLevel } from "@/lib/card-theme";
 
@@ -21,11 +19,7 @@ function medal(rank: number): string {
 }
 
 export default async function LeaderboardPage() {
-  const [leaders, session] = await Promise.all([
-    topLeaders(50),
-    getServerSession(authOptions),
-  ]);
-  const me = session?.login?.toLowerCase();
+  const leaders = await topLeaders(50);
 
   return (
     <main className="min-h-screen px-4 py-8">
@@ -65,16 +59,11 @@ export default async function LeaderboardPage() {
             {leaders.map((e, i) => {
               const rank = i + 1;
               const rarity = rarityForLevel(e.level);
-              const isMe = me && e.login.toLowerCase() === me;
               return (
                 <li key={e.login}>
                   <Link
                     href={`/${e.login}`}
-                    className={`flex items-center gap-4 rounded-xl border px-4 py-3 transition ${
-                      e.pro
-                        ? "border-amber-500/50 bg-amber-500/5 hover:border-amber-400"
-                        : "border-gray-800 bg-gray-900/40 hover:border-purple-500"
-                    } ${isMe ? "ring-2 ring-purple-500" : ""}`}
+                    className="flex items-center gap-4 rounded-xl border border-gray-800 bg-gray-900/40 px-4 py-3 transition hover:border-purple-500"
                   >
                     <span className="w-10 shrink-0 text-center text-lg font-bold text-gray-300">
                       {medal(rank)}
@@ -91,16 +80,6 @@ export default async function LeaderboardPage() {
                         <span className="truncate font-bold text-white">
                           {e.name}
                         </span>
-                        {e.pro && (
-                          <span className="shrink-0 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold text-black">
-                            👑 PRO
-                          </span>
-                        )}
-                        {isMe && (
-                          <span className="shrink-0 text-[10px] text-purple-400">
-                            you
-                          </span>
-                        )}
                       </div>
                       <div className="truncate text-xs text-gray-400">
                         {e.icon} {e.classLabel} · @{e.login}

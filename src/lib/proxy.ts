@@ -1,6 +1,6 @@
 // Configures a proxy-aware global fetch dispatcher when running behind a
 // corporate HTTP proxy (detected via HTTPS_PROXY/HTTP_PROXY env vars).
-// On platforms without a proxy (e.g. Vercel), this is a no-op, so the code
+// Without a configured proxy, this is a no-op and the code
 // stays portable.
 let configured = false;
 

@@ -23,15 +23,14 @@ export interface LeaderEntry {
   classLabel: string;
   icon: string;
   stat: string;
-  pro: boolean;
 }
 
-const ZKEY = "leaderboard:xp";
-const pkey = (login: string) => `lb:profile:${login.toLowerCase()}`;
+const ZKEY = "leaderboard:public:xp";
+const pkey = (login: string) => `lb:public:profile:${login.toLowerCase()}`;
 
 const memBoard = new Map<string, LeaderEntry>();
 
-function entryFromStats(stats: GameStats, pro: boolean): LeaderEntry {
+function entryFromStats(stats: GameStats): LeaderEntry {
   const { raw, level, primaryClass, xp } = stats;
   return {
     login: raw.login,
@@ -44,16 +43,14 @@ function entryFromStats(stats: GameStats, pro: boolean): LeaderEntry {
       : "Wanderer",
     icon: primaryClass?.icon ?? "🌍",
     stat: primaryClass?.stat ?? "LCK",
-    pro,
   };
 }
 
 // Record (or update) a player's leaderboard entry. Best-effort: never throws.
 export async function recordLeader(
-  stats: GameStats,
-  pro: boolean
+  stats: GameStats
 ): Promise<void> {
-  const entry = entryFromStats(stats, pro);
+  const entry = entryFromStats(stats);
   const k = entry.login.toLowerCase();
   try {
     if (redis) {
@@ -70,8 +67,7 @@ export async function recordLeader(
   memBoard.set(k, entry);
 }
 
-// Top N players by XP, descending. Pro players are visually boosted by the
-// page, but ranking itself stays honest (pure XP).
+// Top N players by public XP, descending.
 export async function topLeaders(limit = 50): Promise<LeaderEntry[]> {
   try {
     if (redis) {
